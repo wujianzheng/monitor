@@ -1,0 +1,12 @@
+services:
+  monitor:
+    image: python:3.11-slim
+    container_name: monitor
+    restart: always
+    volumes:
+      - ./data:/app/data
+    working_dir: /app
+    command: pip install -i https://mirrors.aliyun.com/pypi/simple/ -r requirements.txt --quiet && python app.py
+    ports:
+      - "5001:5001"
+    network_mode: host

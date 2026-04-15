@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}监控面板 - 内网监控{% endblock %}
+{% block content %}
+    <h2 style="margin-bottom: 1rem;">📊 服务状态</h2>
+    
+    {% if services %}
+        <div class="service-grid">
+            {% for service in services %}
+                <div class="service-card" id="service-{{ service.id }}">
+                    <div class="name">{{ service.name }}</div>
+                    <div class="url">{{ service.url }}</div>
+                    <div>
+                        <span class="status {{ service.last_status }}">{{ service.last_status|upper }}</span>
+                    </div>
+                    <div class="meta">
+                        {% if service.last_check %}
+                            检测: {{ service.last_check.strftime('%Y-%m-%d %H:%M:%S') }}
+                            {% if service.last_response_time %}
+                                | 延迟: {{ "%.0f"|format(service.last_response_time) }}ms
+                            {% endif %}
+                        {% else %}
+                            暂无检测数据
+                        {% endif %}
+                    </div>
+                    <div class="actions">
+                        {% if session.get('user_id') %}
+                            <button onclick="manualCheck({{ service.id }})" class="btn btn-primary btn-sm">手动检测</button>
+                            <a href="{{ url_for('edit_service', id=service.id) }}" class="btn btn-primary btn-sm">编辑</a>
+                            <form action="{{ url_for('delete_service', id=service.id) }}" method="POST" style="display:inline;" onsubmit="return confirm('确定删除?')">
+                                <button type="submit" class="btn btn-danger btn-sm">删除</button>
+                            </form>
+                            <a href="{{ url_for('service_logs', id=service.id) }}" class="btn btn-primary btn-sm">日志</a>
+                        {% endif %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty">
+            <p>暂无监控服务</p>
+            {% if session.get('user_id') %}
+                <p><a href="{{ url_for('add_service') }}">点击添加第一个服务</a></p>
+            {% else %}
+                <p><a href="{{ url_for('login') }}">登录后添加服务</a></p>
+            {% endif %}
+        </div>
+    {% endif %}
+
+    <script>
+    function manualCheck(id) {
+        fetch('/check/' + id, { method: 'POST' })
+            .then(r => r.json())
+            .then(data => {
+                const card = document.getElementById('service-' + id);
+                const statusSpan = card.querySelector('.status');
+                statusSpan.className = 'status ' + data.status;
+                statusSpan.textContent = data.status.toUpperCase();
+                card.querySelector('.meta').textContent = '检测: ' + new Date().toLocaleString() + (data.response_time ? ' | 延迟: ' + Math.round(data.response_time) + 'ms' : '');
+            })
+            .catch(err => alert('检测失败: ' + err));
+    }
+    </script>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}{{ service.name }} - 检测日志{% endblock %}
+{% block content %}
+    <div class="card">
+        <h2 style="margin-bottom: 1rem;">
+            📋 {{ service.name }} 检测日志
+            <a href="{{ url_for('index') }}" class="btn" style="background:#ccc;color:#333;padding:0.25rem 0.5rem;font-size:0.8rem;float:right;">返回</a>
+        </div>
+        
+        <div style="margin-bottom: 1rem;">
+            <label>时间范围: </label>
+            <select onchange="location.href='{{ url_for('service_logs', id=service.id) }}?hours=' + this.value">
+                <option value="6" {% if hours == 6 %}selected{% endif %}>最近 6 小时</option>
+                <option value="24" {% if hours == 24 %}selected{% endif %}>最近 24 小时</option>
+                <option value="72" {% if hours == 72 %}selected{% endif %}>最近 72 小时</option>
+                <option value="168" {% if hours == 168 %}selected{% endif %}>最近 7 天</option>
+            </select>
+        </div>
+
+        {% if logs %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>时间</th>
+                        <th>状态</th>
+                        <th>响应时间</th>
+                        <th>状态码</th>
+                        <th>错误信息</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for log in logs %}
+                        <tr>
+                            <td>{{ log.checked_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+                            <td><span class="log-status status {{ log.status }}">{{ log.status|upper }}</span></td>
+                            <td>{{ "%.0f"|format(log.response_time) }}ms{% if not log.response_time %} - {% endif %}</td>
+                            <td>{{ log.status_code or '-' }}</td>
+                            <td style="color: #dc3545;">{{ log.error_msg or '-' }}</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <div class="empty">
+                <p>暂无检测日志</p>
+            </div>
+        {% endif %}
+    </div>
+{% endblock %}

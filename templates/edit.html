@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}编辑服务 - 内网监控{% endblock %}
+{% block content %}
+    <div class="card">
+        <h2>✏️ 编辑监控服务</h2>
+        <form method="POST">
+            <div class="form-group">
+                <label>服务名称</label>
+                <input type="text" name="name" value="{{ service.name }}" required>
+            </div>
+            <div class="form-group">
+                <label>服务地址</label>
+                <input type="text" name="url" value="{{ service.url }}" required>
+            </div>
+            <div class="form-group">
+                <label>检测类型</label>
+                <select name="check_type">
+                    <option value="http" {% if service.check_type == 'http' %}selected{% endif %}>HTTP 健康检测</option>
+                    <option value="tcp" {% if service.check_type == 'tcp' %}selected{% endif %}>TCP 端口检测</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>检测间隔（秒）</label>
+                <input type="number" name="interval" value="{{ service.interval }}" min="10" max="3600">
+            </div>
+            <div class="form-group">
+                <label>
+                    <input type="checkbox" name="enabled" {% if service.enabled %}checked{% endif %}>
+                    启用监控
+                </label>
+            </div>
+            <button type="submit">保存</button>
+            <a href="{{ url_for('index') }}" class="btn" style="background:#ccc;color:#333;padding:0.5rem 1rem;border-radius:4px;text-decoration:none;display:inline-block;margin-left:0.5rem;">取消</a>
+        </form>
+    </div>
+{% endblock %}
